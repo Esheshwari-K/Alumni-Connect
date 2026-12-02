@@ -1,53 +1,113 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
-  <head>
+
+<head>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>Alumni Connect — RV University Alumni Mentorship & Networking Platform</title>
-    <meta name="description" content="A comprehensive mentorship and professional networking platform connecting RV University students with alumni for guidance, session booking, messaging, and career opportunities." />
-    <meta property="og:title" content="Alumni Connect — RV University Alumni Mentorship & Networking Platform" />
-    <meta property="og:description" content="A comprehensive mentorship and professional networking platform connecting RV University students with alumni for guidance, session booking, messaging, and career opportunities." />
+
+    <meta
+        name="description"
+        content="A comprehensive mentorship and professional networking platform connecting RV University students with alumni for guidance, session booking, messaging, and career opportunities."
+    />
+
+    <!-- Open Graph metadata: controls how the website appears when shared on social media. -->
+    <meta
+        property="og:title"
+        content="Alumni Connect — RV University Alumni Mentorship & Networking Platform"
+    />
+    <meta
+        property="og:description"
+        content="A comprehensive mentorship and professional networking platform connecting RV University students with alumni for guidance, session booking, messaging, and career opportunities."
+    />
     <meta property="og:type" content="website" />
+
+    <!--Development environment error handling: Suppresses certain Vite development-server WebSocket errors.This prevents development-related connection warnings fromcluttering the browser console.-->
     <script>
-      (function() {
-    
-        window.addEventListener('unhandledrejection', function(e) {
-          var reason = e && e.reason;
-          var str = String((reason && (reason.message || reason.stack || reason)) || '');
-          if (str.indexOf('WebSocket') !== -1 || str.indexOf('websocket') !== -1 || str.indexOf('vite') !== -1) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-          }
-        }, true);
+        (function() {
 
-        window.addEventListener('error', function(e) {
-          var str = String((e && (e.message || e.error)) || '');
-          if (str.indexOf('WebSocket') !== -1 || str.indexOf('websocket') !== -1 || str.indexOf('vite') !== -1) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-          }
-        }, true);
+            // Handles unhandled promise rejections in the browser.
+            window.addEventListener('unhandledrejection', function(e) {
+                var reason = e && e.reason;
+                var str = String((reason && (reason.message || reason.stack || reason)) || '');
 
-        var origErr = console.error;
-        console.error = function() {
-          for (var i = 0; i < arguments.length; i++) {
-            var arg = String(arguments[i] || '');
-            if (arg.indexOf('[vite]') !== -1 || arg.indexOf('WebSocket') !== -1 || arg.indexOf('websocket') !== -1) {
-              return;
-            }
-          }
-          origErr.apply(console, arguments);
-        };
-      })();
+                // Suppresses only errors related to Vite or WebSocket connections.
+                if (str.indexOf('WebSocket') !== -1 ||
+                    str.indexOf('websocket') !== -1 ||
+                    str.indexOf('vite') !== -1) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                }
+            }, true);
+
+            // Handles runtime JavaScript errors.
+            window.addEventListener('error', function(e) {
+                var str = String((e && (e.message || e.error)) || '');
+
+                // Prevents development-server connection errors from appearing.
+                if (str.indexOf('WebSocket') !== -1 ||
+                    str.indexOf('websocket') !== -1 ||
+                    str.indexOf('vite') !== -1) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                }
+            }, true);
+
+            // Stores the original console.error function.
+            var origErr = console.error;
+
+            // Overrides console.error to filter specific development-server messages.
+            console.error = function() {
+                for (var i = 0; i < arguments.length; i++) {
+                    var arg = String(arguments[i] || '');
+
+                    // Ignores Vite and WebSocket-related console messages.
+                    if (arg.indexOf('[vite]') !== -1 ||
+                        arg.indexOf('WebSocket') !== -1 ||
+                        arg.indexOf('websocket') !== -1) {
+                        return;
+                    }
+                }
+
+                // Allows all other errors to be displayed normally.
+                origErr.apply(console, arguments);
+            };
+
+        })();
     </script>
+
+
     <link rel="icon" type="image/png" href="/assets/image_2a9aa807.png" />
+
+    <!-- Establishes early connections to Google Fonts servers to improve loading speed. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
 
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet"
+    />
+
+</head>
+
+<body>
+
+    <!--
+        Root container for the React application.
+        React dynamically renders the frontend components inside this div.
+    -->
+    <div id="root"></div>
+
+    <!--
+        Loads the main React + TypeScript entry point.
+        main.tsx initializes the frontend application and mounts it
+        inside the root element.
+        Vite handles module loading and frontend development/building.
+    -->
+    <script type="module" src="/src/main.tsx"></script>
+
+</body>
+</html>
