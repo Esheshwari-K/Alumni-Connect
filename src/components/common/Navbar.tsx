@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { RVULogo } from './RVULogo.tsx';
@@ -16,47 +17,66 @@ import {
   CheckCircle2
 } from 'lucide-react';
 
+// Defines the props required by the Navbar component.
+// activeTab identifies the currently selected page.
+// setActiveTab allows navigation between different pages.
 interface NavbarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
 }
 
+// Main Navbar component responsible for navigation, notifications and user controls.
 export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
+
+  // Retrieves the currently authenticated user and logout function
+  // from the global Authentication Context.
   const { user, logout } = useAuth();
+
+  // State management for unread notifications and dropdown/mobile menu visibility.
   const [unreadNotifs, setUnreadNotifs] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
+  // Fetches notifications when a user is logged in.
+  // Also refreshes the unread notification count every 30 seconds.
   useEffect(() => {
     if (user) {
       api.getNotifications()
         .then((res) => setUnreadNotifs(res.unread_count || 0))
         .catch(() => {});
       
+      // Periodically checks for new notifications without requiring a page refresh.
       const interval = setInterval(() => {
         api.getNotifications()
           .then((res) => setUnreadNotifs(res.unread_count || 0))
           .catch(() => {});
       }, 30000);
+
+      // Clears the interval when the user changes or the component unmounts.
       return () => clearInterval(interval);
     }
   }, [user]);
 
+  // Handles navigation clicks and closes open menus after navigation.
   const handleNavClick = (tab: string) => {
     setActiveTab(tab);
     setMobileMenuOpen(false);
     setUserDropdownOpen(false);
   };
 
-  // Nav links tailored to roles
+  // Role-based navigation:
+  // Different users see different navigation options depending on their role.
   let navItems: { id: string; label: string }[] = [];
 
+  // Public navigation for visitors who are not logged in.
   if (!user) {
     navItems = [
       { id: 'home', label: 'Overview' },
       { id: 'alumni', label: 'Alumni Directory' },
       { id: 'opportunities', label: 'Opportunities' }
     ];
+
+  // Student navigation.
   } else if (user.role === 'student') {
     navItems = [
       { id: 'dashboard', label: 'Dashboard' },
@@ -66,6 +86,8 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
       { id: 'opportunities', label: 'Opportunities' },
       { id: 'messages', label: 'Messages' }
     ];
+
+  // Alumni navigation.
   } else if (user.role === 'alumni') {
     navItems = [
       { id: 'dashboard', label: 'Dashboard' },
@@ -75,6 +97,8 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
       { id: 'opportunities', label: 'Opportunities' },
       { id: 'messages', label: 'Messages' }
     ];
+
+  // Administrator navigation with access to management features.
   } else if (user.role === 'admin') {
     navItems = [
       { id: 'dashboard', label: 'Admin Overview' },
@@ -86,10 +110,12 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
   }
 
   return (
+    // Main navigation header, kept sticky at the top while scrolling.
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-8 h-16">
-          {/* Zone 1: Brand Zone */}
+
+          {/* Zone 1: Brand Zone - Displays the RV University logo. */}
           <div className="shrink-0 flex items-center">
             <RVULogo
               variant="header"
@@ -98,9 +124,10 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
             />
           </div>
 
-          {/* Zone 2: Navigation Links (single-line, clean typography) */}
+          {/* Zone 2: Desktop navigation links generated dynamically from navItems. */}
           <nav className="hidden lg:flex items-center gap-7">
             {navItems.map((item) => {
+              // Checks whether the navigation item matches the currently active page.
               const isActive = activeTab === item.id;
               return (
                 <button
@@ -118,11 +145,11 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
             })}
           </nav>
 
-          {/* Zone 3: Primary Action / User Profile */}
+          {/* Zone 3: Primary Actions - Notifications, user profile and authentication buttons. */}
           <div className="flex items-center gap-3 shrink-0">
             {user ? (
               <>
-                {/* Notifications button */}
+                {/* Notification button with an indicator when unread notifications exist. */}
                 <button
                   onClick={() => handleNavClick('notifications')}
                   title="Notifications"
@@ -134,7 +161,7 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
                   )}
                 </button>
 
-                {/* Profile menu dropdown button */}
+                {/* User profile dropdown displaying account information and actions. */}
                 <div className="relative">
                   <button
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
@@ -148,13 +175,18 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
                         {user.role}
                       </p>
                     </div>
+
+                    {/* Generates a circular avatar using the first letter of the user's name. */}
                     <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[#172338] font-bold text-xs">
                       {user.full_name ? user.full_name.charAt(0).toUpperCase() : 'U'}
                     </div>
                   </button>
 
+                  {/* Dropdown content is rendered only when the profile menu is open. */}
                   {userDropdownOpen && (
                     <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
+
+                      {/* Displays the logged-in user's account details and role. */}
                       <div className="px-4 py-2 border-b border-slate-100">
                         <p className="text-sm font-semibold text-[#172338] truncate">{user.full_name}</p>
                         <p className="text-xs text-[#718096] truncate">{user.email}</p>
@@ -163,6 +195,7 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
                         </span>
                       </div>
 
+                      {/* Common profile and settings option. */}
                       <button
                         onClick={() => handleNavClick('profile')}
                         className="w-full text-left px-4 py-2 text-sm text-[#172338] hover:bg-slate-50 flex items-center gap-2"
@@ -171,6 +204,7 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
                         My Profile & Settings
                       </button>
 
+                      {/* Student-specific option for viewing submitted applications. */}
                       {user.role === 'student' && (
                         <button
                           onClick={() => handleNavClick('my-applications')}
@@ -181,6 +215,7 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
                         </button>
                       )}
 
+                      {/* Admin-specific shortcut to the verification queue. */}
                       {user.role === 'admin' && (
                         <button
                           onClick={() => handleNavClick('admin-verifications')}
@@ -193,6 +228,7 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
 
                       <div className="border-t border-slate-100 my-1"></div>
 
+                      {/* Logs out the user and redirects navigation to the login page. */}
                       <button
                         onClick={() => {
                           logout();
@@ -209,6 +245,7 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
                 </div>
               </>
             ) : (
+              // Authentication options displayed to visitors who are not logged in.
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setActiveTab('login')}
@@ -225,7 +262,7 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
               </div>
             )}
 
-            {/* Mobile menu toggle */}
+            {/* Mobile menu toggle: switches between hamburger and close icons. */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="lg:hidden p-2 text-slate-600 hover:text-[#172338]"
@@ -236,9 +273,11 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile navigation drawer: displayed only when the mobile menu is opened. */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1">
+
+          {/* Reuses the same role-based navigation items for smaller screens. */}
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -252,6 +291,8 @@ export function Navbar({ activeTab, setActiveTab }: NavbarProps) {
               {item.label}
             </button>
           ))}
+
+          {/* Provides a profile shortcut for authenticated mobile users. */}
           {user && (
             <button
               onClick={() => handleNavClick('profile')}
