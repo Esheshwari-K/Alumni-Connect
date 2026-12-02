@@ -17,6 +17,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 
+
 // Defines the props required by the Navbar component.
 // activeTab identifies the currently selected page.
 // setActiveTab allows navigation between different pages.
